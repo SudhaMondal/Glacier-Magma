@@ -53,3 +53,66 @@ test('AI easy returns a legal move quickly', () => {
   const m = findBestMove(s, 'easy');
   assert.ok(legalMoves(s).some((x) => x.from === m!.from && x.to === m!.to));
 });
+
+
+test('move history records ordinary moves and the exact captured piece', () => {
+  const g = new Game();
+  const e4 = g.play({ from: sqIndex('e2'), to: sqIndex('e4') });
+  assert.equal(e4?.piece, 'P');
+  assert.equal(e4?.san, 'e4');
+  assert.equal(e4?.captured, null);
+  g.play({ from: sqIndex('d7'), to: sqIndex('d5') });
+  const capture = g.play({ from: sqIndex('e4'), to: sqIndex('d5') });
+  assert.equal(capture?.captured, 'p');
+  assert.equal(capture?.ep, false);
+});
+
+test('move history identifies kingside castling', () => {
+  const g = new Game();
+  for (const [from, to] of [['e2', 'e4'], ['e7', 'e5'], ['g1', 'f3'], ['b8', 'c6'], ['f1', 'c4'], ['g8', 'f6']]) {
+    assert.ok(g.play({ from: sqIndex(from), to: sqIndex(to) }));
+  }
+  const castle = g.play({ from: sqIndex('e1'), to: sqIndex('g1') });
+  assert.equal(castle?.castle, 'K');
+  assert.equal(castle?.piece, 'K');
+  assert.equal(castle?.san, 'O-O');
+  assert.equal(g.fen().includes('R4RK1'), true);
+});
+
+test('move history identifies en passant and the captured pawn', () => {
+  const g = new Game();
+  for (const [from, to] of [['e2', 'e4'], ['a7', 'a6'], ['e4', 'e5'], ['d7', 'd5']]) {
+    assert.ok(g.play({ from: sqIndex(from), to: sqIndex(to) }));
+  }
+  const ep = g.play({ from: sqIndex('e5'), to: sqIndex('d6') });
+  assert.equal(ep?.ep, true);
+  assert.equal(ep?.captured, 'p');
+  assert.equal(ep?.san, 'exd6');
+  assert.equal(g.state.board[sqIndex('d5')], '');
+});
+
+test('move history records the selected promotion piece', () => {
+  const g = new Game('7k/P7/8/8/8/8/8/7K w - - 0 1');
+  const promotion = g.play({ from: sqIndex('a7'), to: sqIndex('a8'), promo: 'n' });
+  assert.equal(promotion?.promo, 'n');
+  assert.equal(promotion?.piece, 'P');
+  assert.equal(g.state.board[sqIndex('a8')], 'N');
+});
+
+test('move history distinguishes check from checkmate', () => {
+  const checkGame = new Game();
+  for (const [from, to] of [['e2', 'e4'], ['e7', 'e5'], ['d1', 'h5']]) {
+    assert.ok(checkGame.play({ from: sqIndex(from), to: sqIndex(to) }));
+  }
+  assert.equal(checkGame.history.at(-1)?.check, true);
+  assert.equal(checkGame.history.at(-1)?.mate, false);
+
+  const mateGame = new Game();
+  for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4']]) {
+    assert.ok(mateGame.play({ from: sqIndex(from), to: sqIndex(to) }));
+  }
+  const mate = mateGame.play({ from: sqIndex('d8'), to: sqIndex('h4') });
+  assert.equal(mate?.check, true);
+  assert.equal(mate?.mate, true);
+  assert.deepEqual(mateGame.result, { winner: 'b', reason: 'checkmate' });
+});
