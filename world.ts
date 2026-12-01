@@ -41,7 +41,7 @@ export class World {
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     this.camera.position.set(0, 9.5, 10.5);
     const c = (this.controls = new OrbitControls(this.camera, r.domElement));
-    Object.assign(c, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 7, maxDistance: 19, minPolarAngle: 0.25, maxPolarAngle: 1.42, rotateSpeed: 0.6 });
+    Object.assign(c, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 7, maxDistance: 60, minPolarAngle: 0.25, maxPolarAngle: 1.42, rotateSpeed: 0.6 });
 
     // lights: ice on the white side (+z), magma on the black side (-z)
     s.add(new THREE.HemisphereLight(0x9fc8ff, 0x301008, 0.35));
@@ -72,7 +72,16 @@ export class World {
   resize() {
     const w = this.container.clientWidth || innerWidth, h = this.container.clientHeight || innerHeight;
     this.renderer.setSize(w, h); this.camera.aspect = w / h;
-    this.camera.position.setLength(Math.max(this.camera.position.length(), w / h < 0.8 ? 15 : 0)); // pull back on portrait phones
+    // Fit the complete 10.2-unit board frame inside the narrow dimension on portrait phones.
+    // PerspectiveCamera's horizontal FOV shrinks with portrait aspect, so calculate the
+    // minimum distance from that FOV instead of using a fixed pull-back distance.
+    const aspect = w / h;
+    if (aspect < 0.8) {
+      const halfHorizontalFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect);
+      const fitDistance = (10.2 / 2 / Math.tan(halfHorizontalFov)) * 1.15;
+      this.camera.position.setLength(Math.max(this.camera.position.length(), fitDistance));
+      this.controls.maxDistance = Math.max(60, fitDistance + 12);
+    }
     this.camera.updateProjectionMatrix();
     this.pxScale = (h * this.renderer.getPixelRatio()) / 2 / Math.tan((this.camera.fov * Math.PI) / 360);
     this.onResize?.(this.pxScale);
