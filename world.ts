@@ -41,7 +41,7 @@ export class World {
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     this.camera.position.set(0, 9.5, 10.5);
     const c = (this.controls = new OrbitControls(this.camera, r.domElement));
-    Object.assign(c, { enablePan: false, enableZoom: true, zoomSpeed: 1.15, enableDamping: true, dampingFactor: 0.08, minDistance: 6, maxDistance: 120, minPolarAngle: 0.25, maxPolarAngle: 1.42, rotateSpeed: 0.6 });
+    Object.assign(c, { enablePan: false, enableZoom: true, zoomSpeed: 1.2, enableDamping: true, dampingFactor: 0.08, minDistance: 4.5, maxDistance: 240, minPolarAngle: 0.25, maxPolarAngle: 1.42, rotateSpeed: 0.6 });
 
     // lights: ice on the white side (+z), magma on the black side (-z)
     s.add(new THREE.HemisphereLight(0x9fc8ff, 0x301008, 0.35));
@@ -78,13 +78,30 @@ export class World {
     const aspect = w / h;
     if (aspect < 0.8) {
       const halfHorizontalFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect);
-      const fitDistance = (10.2 / 2 / Math.tan(halfHorizontalFov)) * 1.15;
+      // Extra breathing room keeps the frame, corner pieces and their shadows inside narrow phone screens.
+      const fitDistance = (10.2 / 2 / Math.tan(halfHorizontalFov)) * 1.55;
       this.camera.position.setLength(Math.max(this.camera.position.length(), fitDistance));
-      this.controls.maxDistance = Math.max(120, fitDistance + 12);
+      this.controls.maxDistance = Math.max(240, fitDistance * 3);
     }
     this.camera.updateProjectionMatrix();
     this.pxScale = (h * this.renderer.getPixelRatio()) / 2 / Math.tan((this.camera.fov * Math.PI) / 360);
     this.onResize?.(this.pxScale);
+  }
+  zoomOut(factor = 1.3) {
+    this.camera.position.setLength(Math.min(this.controls.maxDistance, this.camera.position.length() * factor));
+    this.controls.update();
+  }
+  zoomIn(factor = 1 / 1.3) {
+    this.camera.position.setLength(Math.max(this.controls.minDistance, this.camera.position.length() * factor));
+    this.controls.update();
+  }
+  fitBoard() {
+    const aspect = this.camera.aspect || 1;
+    const halfHorizontalFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect);
+    const fitDistance = (10.2 / 2 / Math.tan(halfHorizontalFov)) * (aspect < 0.8 ? 1.55 : 1.2);
+    this.camera.position.setLength(Math.min(this.controls.maxDistance, fitDistance));
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
   }
   setOrientation(color) {
     const d = this.camera.position.length() || 14, ang = 0.72;
