@@ -252,7 +252,11 @@ function buildHud() {
     h('div', { class: 'bar' }, h('button', { onclick: leaveGame }, '← Lobby'), hud.title, h('button', { onclick: openSettings, 'aria-label': 'Settings' }, '⚙')),
     hud.top.el, hud.status, hud.moves, hud.bot.el, hud.notice, hud.ctrl, hud.links, hud.watch);
   const rulePanel = h('aside', { class: 'rule-panel', 'aria-live': 'polite' }, h('span', { class: 'rule-kicker' }, 'RULE APPLIED'), hud.rule);\n  const toggle = h('button', { class: 'hud-toggle', type: 'button', onclick: () => setHudVisible(!hudVisible), 'aria-expanded': String(hudVisible), 'aria-label': hudVisible ? 'Hide game information bar' : 'Show game information bar' }, hudVisible ? 'Hide bar' : 'Show bar');
-  mount(panel, toggle, rulePanel);
+  const zoomControls = h('div', { class: 'board-zoom-controls', 'aria-label': 'Board zoom controls' },
+    h('button', { type: 'button', title: 'Zoom out', 'aria-label': 'Zoom out', onclick: () => view?.world.zoomOut() }, '−'),
+    h('button', { type: 'button', title: 'Fit whole board', 'aria-label': 'Fit whole board', onclick: () => view?.world.fitBoard() }, 'Fit'),
+    h('button', { type: 'button', title: 'Zoom in', 'aria-label': 'Zoom in', onclick: () => view?.world.zoomIn() }, '+'));
+  mount(panel, toggle, rulePanel, zoomControls);
   setHudVisible(hudVisible);
 }
 const nameOf = (s: Snapshot, c: 'w' | 'b') => s.players[c]?.name || ELEMENT[c].name;
