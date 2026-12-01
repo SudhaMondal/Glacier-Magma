@@ -361,3 +361,20 @@ body.ingame .hud{grid-template-columns:minmax(0,1fr);top:max(6px,env(safe-area-i
 body.ingame .hud>.bar,body.ingame .hud>.status,body.ingame .hud>.moves,body.ingame .hud>.notice,body.ingame .hud>.ctrl,body.ingame .hud>.links,body.ingame .hud>.watchers{grid-column:1}
 body.ingame .rule-panel{right:auto;width:min(360px,calc(100vw - 250px))}
 }
+/* Keep both player cards on one row on portrait screens. */
+@media(max-width:860px){
+body.ingame .hud{grid-template-areas:"bar bar" "top bot" "status status" "moves moves" "notice notice" "ctrl ctrl" "links links" "watch watch"}
+body.ingame .hud>.bar{grid-area:bar}
+body.ingame .hud>.pcard:nth-child(2){grid-area:top}
+body.ingame .hud>.pcard:nth-child(5){grid-area:bot}
+body.ingame .hud>.status{grid-area:status}
+body.ingame .hud>.moves{grid-area:moves}
+body.ingame .hud>.notice{grid-area:notice}
+body.ingame .hud>.ctrl{grid-area:ctrl}
+body.ingame .hud>.links{grid-area:links}
+body.ingame .hud>.watchers{grid-area:watch}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:860px){
+body.ingame .hud{grid-template-areas:"bar" "top" "status" "moves" "bot" "notice" "ctrl" "links" "watch"}
+body.ingame .hud>.bar,body.ingame .hud>.pcard:nth-child(2),body.ingame .hud>.pcard:nth-child(5),body.ingame .hud>.status,body.ingame .hud>.moves,body.ingame .hud>.notice,body.ingame .hud>.ctrl,body.ingame .hud>.links,body.ingame .hud>.watchers{grid-column:1;grid-area:auto}
+}
