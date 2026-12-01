@@ -100,12 +100,10 @@ test('move history records the selected promotion piece', () => {
 });
 
 test('move history distinguishes check from checkmate', () => {
-  const checkGame = new Game();
-  for (const [from, to] of [['e2', 'e4'], ['e7', 'e5'], ['d1', 'h5']]) {
-    assert.ok(checkGame.play({ from: sqIndex(from), to: sqIndex(to) }));
-  }
-  assert.equal(checkGame.history.at(-1)?.check, true);
-  assert.equal(checkGame.history.at(-1)?.mate, false);
+  const checkGame = new Game('7k/8/8/8/8/6q1/8/5K2 b - - 0 1');
+  const check = checkGame.play({ from: sqIndex('g3'), to: sqIndex('g2') });
+  assert.equal(check?.check, true);
+  assert.equal(check?.mate, false);
 
   const mateGame = new Game();
   for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4']]) {
