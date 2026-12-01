@@ -256,3 +256,7 @@ body:not(.ingame) .panel { box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px rg
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 860px) {
   .hud { top: 6px; bottom: 6px; max-height: none; width: 154px; overflow-y: auto; }
 }
+/* On phones, keep the entire chessboard unobstructed: hide the full game HUD. */
+@media (max-width: 860px) {
+  body.ingame .hud { display: none !important; }
+}
