@@ -256,7 +256,50 @@ body:not(.ingame) .panel { box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px rg
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 860px) {
   .hud { top: 6px; bottom: 6px; max-height: none; width: 154px; overflow-y: auto; }
 }
-/* On phones, keep the entire chessboard unobstructed: hide the full game HUD. */
+
+/* Compact mobile game HUD tucked into the upper-right corner. */
 @media (max-width: 860px) {
-  body.ingame .hud { display: none !important; }
+  body.ingame .hud {
+    display: flex !important;
+    position: fixed;
+    z-index: 12;
+    top: max(6px, env(safe-area-inset-top));
+    right: max(6px, env(safe-area-inset-right));
+    left: auto;
+    bottom: auto;
+    width: 116px;
+    max-height: 38dvh;
+    overflow-y: auto;
+    padding: 5px;
+    gap: 4px;
+    border-radius: 9px;
+    background: rgba(5, 10, 17, .72);
+    border: 1px solid rgba(160, 200, 230, .12);
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    scrollbar-width: none;
+  }
+  body.ingame .hud::-webkit-scrollbar { display: none; }
+  body.ingame .hud .bar { position: static; display: flex; flex-wrap: wrap; gap: 3px; padding: 0; }
+  body.ingame .hud .bar button { min-height: 22px; padding: 2px 4px; font-size: 9px; border-radius: 5px; }
+  body.ingame .rname { font-size: 9px; line-height: 1.1; }
+  body.ingame .pcard { padding: 3px 4px; gap: 4px; border-radius: 5px; }
+  body.ingame .pcard .icon { font-size: 12px; }
+  body.ingame .pn b { font-size: 9px; line-height: 1.1; }
+  body.ingame .pn small { font-size: 8px; line-height: 1.1; white-space: normal; }
+  body.ingame .dot { width: 5px; height: 5px; flex: 0 0 5px; }
+  body.ingame .status { font-size: 9px; line-height: 1.15; }
+  body.ingame .moves { min-height: 16px; max-height: 28px; padding: 1px 3px; font-size: 8px; }
+  body.ingame .moves li { grid-template-columns: 14px 1fr 1fr; padding: 0; }
+  body.ingame .notice p, body.ingame .notice .offer { margin: 0; padding: 3px; font-size: 8px; }
+  body.ingame .ctrl, body.ingame .links { gap: 3px; }
+  body.ingame .ctrl button, body.ingame .links button { min-height: 22px; padding: 2px 4px; font-size: 8px; }
+  body.ingame .turbo { gap: 2px; font-size: 8px; }
+  body.ingame .turbo input { width: 11px; height: 11px; min-height: 0; }
+  body.ingame .watchers { font-size: 8px; }
+}
+@media (max-width: 380px) {
+  body.ingame .hud { width: 104px; padding: 4px; gap: 3px; }
+  body.ingame .hud .bar button { font-size: 8px; }
 }
