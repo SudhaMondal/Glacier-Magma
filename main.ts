@@ -208,13 +208,28 @@ function leaveGame() {
   stopGame(); history.replaceState(null, '', location.pathname); showLobby();
 }
 
+let hudVisible = localStorage.getItem('gm_hud_visible') !== '0';
+function setHudVisible(visible: boolean) {
+  hudVisible = visible;
+  localStorage.setItem('gm_hud_visible', visible ? '1' : '0');
+  document.body.classList.toggle('hud-collapsed', !visible);
+  const toggle = document.querySelector<HTMLButtonElement>('.hud-toggle');
+  if (toggle) {
+    toggle.textContent = visible ? 'Hide bar' : 'Show bar';
+    toggle.setAttribute('aria-expanded', String(visible));
+    toggle.setAttribute('aria-label', visible ? 'Hide game information bar' : 'Show game information bar');
+  }
+}
 function buildHud() {
   const card = () => ({ el: h('div', { class: 'pcard' }), icon: h('span', { class: 'icon' }), name: h('b'), sub: h('small'), dot: h('i', { class: 'dot' }) });
   hud = { top: card(), bot: card(), status: h('p', { class: 'status' }), moves: h('ol', { class: 'moves' }), notice: h('div', { class: 'notice' }), links: h('div', { class: 'links' }), ctrl: h('div', { class: 'ctrl' }), title: h('span', { class: 'rname' }), watch: h('span', { class: 'watchers' }) };
   for (const c of [hud.top, hud.bot]) c.el.append(c.icon, h('div', { class: 'pn' }, c.name, c.sub), c.dot);
-  mount(h('aside', { class: 'hud' },
+  const panel = h('aside', { class: 'hud' },
     h('div', { class: 'bar' }, h('button', { onclick: leaveGame }, '← Lobby'), hud.title, h('button', { onclick: openSettings, 'aria-label': 'Settings' }, '⚙')),
-    hud.top.el, hud.status, hud.moves, hud.bot.el, hud.notice, hud.ctrl, hud.links, hud.watch));
+    hud.top.el, hud.status, hud.moves, hud.bot.el, hud.notice, hud.ctrl, hud.links, hud.watch);
+  const toggle = h('button', { class: 'hud-toggle', type: 'button', onclick: () => setHudVisible(!hudVisible), 'aria-expanded': String(hudVisible), 'aria-label': hudVisible ? 'Hide game information bar' : 'Show game information bar' }, hudVisible ? 'Hide bar' : 'Show bar');
+  mount(panel, toggle);
+  setHudVisible(hudVisible);
 }
 const nameOf = (s: Snapshot, c: 'w' | 'b') => s.players[c]?.name || ELEMENT[c].name;
 function resultText(s: Snapshot) {
