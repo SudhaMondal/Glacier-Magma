@@ -220,15 +220,39 @@ function setHudVisible(visible: boolean) {
     toggle.setAttribute('aria-label', visible ? 'Hide game information bar' : 'Show game information bar');
   }
 }
+function explainMoveRule(e: any): string {
+  const piece = String(e.piece || '').toLowerCase();
+  const names: Record<string, string> = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
+  let rule = '';
+  if (e.castle) rule = 'Castling: the king moves two squares toward a rook, and the rook moves to the square beside the king. The king may not castle out of, through, or into check.';
+  else if (e.ep) rule = 'En passant: a pawn captures an opposing pawn as if it had moved only one square, immediately after that pawn makes a two-square advance.';
+  else if (e.promo) rule = `Pawn promotion: a pawn reaching the last rank must become a queen, rook, bishop, or knight. This pawn became a ${({ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' } as any)[e.promo] || 'new piece'}.`;
+  else if (piece === 'p') rule = e.captured
+    ? 'Pawn capture: pawns move one square diagonally forward to capture an opposing piece.'
+    : Math.abs(e.to - e.from) === 16
+      ? 'Pawn opening move: from its starting rank, a pawn may advance two squares if both squares are clear.'
+      : 'Pawn move: a pawn advances one square forward into an empty square.';
+  else if (piece === 'n') rule = 'Knight move: a knight moves in an L-shape—two squares in one direction and one square sideways. It can jump over pieces.';
+  else if (piece === 'b') rule = 'Bishop move: a bishop slides any number of clear squares diagonally.';
+  else if (piece === 'r') rule = 'Rook move: a rook slides any number of clear squares horizontally or vertically.';
+  else if (piece === 'q') rule = 'Queen move: a queen slides any number of clear squares horizontally, vertically, or diagonally.';
+  else if (piece === 'k') rule = 'King move: the king moves one square in any direction and may never move into check.';
+  if (e.captured && !e.ep) rule += ' Capture: the opposing piece on the destination square is removed.';
+  if (e.check) rule += e.mate
+    ? ' Checkmate: the king is in check and has no legal escape. The game is over.'
+    : ' Check: the opposing king is attacked and must be protected by moving, blocking, or capturing the attacker.';
+  return `${e.san} · ${names[piece] || 'Piece'}: ${rule}`;
+}
+
 function buildHud() {
   const card = () => ({ el: h('div', { class: 'pcard' }), icon: h('span', { class: 'icon' }), name: h('b'), sub: h('small'), dot: h('i', { class: 'dot' }) });
-  hud = { top: card(), bot: card(), status: h('p', { class: 'status' }), moves: h('ol', { class: 'moves' }), notice: h('div', { class: 'notice' }), links: h('div', { class: 'links' }), ctrl: h('div', { class: 'ctrl' }), title: h('span', { class: 'rname' }), watch: h('span', { class: 'watchers' }) };
+  hud = { top: card(), bot: card(), status: h('p', { class: 'status' }), moves: h('ol', { class: 'moves' }), rule: h('p', { class: 'rule-copy' }), notice: h('div', { class: 'notice' }), links: h('div', { class: 'links' }), ctrl: h('div', { class: 'ctrl' }), title: h('span', { class: 'rname' }), watch: h('span', { class: 'watchers' }) };
   for (const c of [hud.top, hud.bot]) c.el.append(c.icon, h('div', { class: 'pn' }, c.name, c.sub), c.dot);
   const panel = h('aside', { class: 'hud' },
     h('div', { class: 'bar' }, h('button', { onclick: leaveGame }, '← Lobby'), hud.title, h('button', { onclick: openSettings, 'aria-label': 'Settings' }, '⚙')),
     hud.top.el, hud.status, hud.moves, hud.bot.el, hud.notice, hud.ctrl, hud.links, hud.watch);
-  const toggle = h('button', { class: 'hud-toggle', type: 'button', onclick: () => setHudVisible(!hudVisible), 'aria-expanded': String(hudVisible), 'aria-label': hudVisible ? 'Hide game information bar' : 'Show game information bar' }, hudVisible ? 'Hide bar' : 'Show bar');
-  mount(panel, toggle);
+  const rulePanel = h('aside', { class: 'rule-panel', 'aria-live': 'polite' }, h('span', { class: 'rule-kicker' }, 'RULE APPLIED'), hud.rule);\n  const toggle = h('button', { class: 'hud-toggle', type: 'button', onclick: () => setHudVisible(!hudVisible), 'aria-expanded': String(hudVisible), 'aria-label': hudVisible ? 'Hide game information bar' : 'Show game information bar' }, hudVisible ? 'Hide bar' : 'Show bar');
+  mount(panel, toggle, rulePanel);
   setHudVisible(hudVisible);
 }
 const nameOf = (s: Snapshot, c: 'w' | 'b') => s.players[c]?.name || ELEMENT[c].name;
@@ -254,7 +278,7 @@ function refresh() {
   hud.status.textContent = s.status === 'waiting' ? 'Waiting for an opponent to join…' : s.status === 'finished' ? resultText(s) : `${nameOf(s, s.turn) === 'You' ? 'Your' : nameOf(s, s.turn) + "'s"} move${s.thinking ? ' (thinking…)' : ''}${s.check ? ' — check!' : ''}`;
   hud.status.className = 'status' + (s.check && s.status === 'playing' ? ' check' : '');
   const rows: any[] = []; for (let i = 0; i < s.history.length; i += 2) rows.push(h('li', {}, h('span', {}, s.history[i].san), h('span', {}, s.history[i + 1]?.san || '')));
-  hud.moves.replaceChildren(...rows); hud.moves.scrollTop = 1e6;
+  hud.moves.replaceChildren(...rows); hud.moves.scrollTop = 1e6;\n  const latestMove = s.history[s.history.length - 1];\n  hud.rule.textContent = latestMove ? explainMoveRule(latestMove) : 'Make a move to see the chess rule used this turn.';
   // notices
   const n: any[] = [];
   if (s.offline) n.push(h('p', { class: 'warn' }, 'Connection lost - reconnecting…'));
