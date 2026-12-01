@@ -123,3 +123,49 @@ body:not(.ingame) .panel { box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px rg
 .room:hover { transform:translateY(-2px); background:rgba(255,255,255,.055); }
 @media(max-width:860px) { #stage::before{opacity:.58;filter:blur(30px) saturate(1.05)} #stage::after{opacity:.34} }
 @media(prefers-reduced-motion:reduce) { #stage::before,#stage::after{animation:none!important} .room{transition:none!important} }
+
+
+/* Mobile game HUD: move the information panel to the side so it never sits over the board. */
+@media (max-width: 860px) {
+  .hud {
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+    top: max(8px, env(safe-area-inset-top));
+    bottom: auto;
+    width: min(38vw, 168px);
+    max-height: min(72dvh, 560px);
+    padding: 8px;
+    gap: 6px;
+    border-radius: 12px;
+    background: rgba(5, 10, 17, .86);
+    backdrop-filter: blur(8px);
+  }
+  .hud .bar { position: static; gap: 4px; padding: 0 0 4px; }
+  .hud .bar button { min-height: 34px; padding: 5px 7px; font-size: 11px; }
+  .rname { font-size: 12px; }
+  .pcard { padding: 5px 6px; gap: 5px; }
+  .pcard .icon { font-size: 15px; }
+  .pn b { font-size: 11px; }
+  .pn small { font-size: 9px; white-space: normal; line-height: 1.15; }
+  .dot { width: 7px; height: 7px; flex: 0 0 7px; }
+  .status { font-size: 12px; line-height: 1.2; }
+  .moves { min-height: 28px; max-height: 58px; flex: 0 1 auto; font-size: 11px; padding: 2px 5px; }
+  .moves li { grid-template-columns: 22px 1fr 1fr; }
+  .notice p, .notice .offer { font-size: 10px; padding: 5px; }
+  .ctrl, .links { gap: 4px; }
+  .ctrl button, .links button { min-height: 32px; padding: 5px 6px; font-size: 10px; }
+  .turbo { font-size: 10px; gap: 3px; }
+  .watchers { font-size: 10px; }
+}
+@media (max-width: 560px) {
+  .hud { width: min(39vw, 150px); max-height: 68dvh; }
+  .hud .bar button { min-height: 32px; padding: 4px 5px; font-size: 10px; }
+  .pcard { padding: 4px 5px; }
+  .pn b { font-size: 10px; }
+  .pn small { font-size: 8px; }
+  .status { font-size: 11px; }
+  .moves { max-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 860px) {
+  .hud { top: 6px; bottom: 6px; max-height: none; width: 154px; overflow-y: auto; }
+}
