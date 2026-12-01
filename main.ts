@@ -194,7 +194,12 @@ function startGame(s: Session) {
   if (!view) {
     view = new GameView($stage, { audio, settings });
     view.onSquare = onSquare;
-    view.onApplied = (snap) => { audio.setTension(view.tension, snap.turn); drawHighlights(); };
+    view.onApplied = (snap) => {
+      audio.setTension(view.tension, snap.turn);
+      const latest = snap.history[snap.history.length - 1];
+      if (hud?.rule) hud.rule.textContent = latest ? explainMoveRule(latest) : 'Make a move to see the chess rule used this turn.';
+      drawHighlights();
+    };
   }
   $stage.classList.add('on'); document.body.classList.add('ingame'); view.start(); buildHud(); refresh();
 }
@@ -223,24 +228,33 @@ function setHudVisible(visible: boolean) {
 function explainMoveRule(e: any): string {
   const piece = String(e.piece || '').toLowerCase();
   const names: Record<string, string> = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
+  const pieceNames: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  const captured = e.captured ? String(e.captured).toLowerCase() : '';
+  const capturedName = captured ? (pieceNames[captured] || 'piece') : '';
+  const capturedColor = e.captured ? (e.color === 'w' ? 'black' : 'white') : '';
   let rule = '';
-  if (e.castle) rule = 'Castling: the king moves two squares toward a rook, and the rook moves to the square beside the king. The king may not castle out of, through, or into check.';
-  else if (e.ep) rule = 'En passant: a pawn captures an opposing pawn as if it had moved only one square, immediately after that pawn makes a two-square advance.';
-  else if (e.promo) rule = `Pawn promotion: a pawn reaching the last rank must become a queen, rook, bishop, or knight. This pawn became a ${({ q: 'queen', r: 'rook', b: 'bishop', n: 'knight' } as any)[e.promo] || 'new piece'}.`;
-  else if (piece === 'p') rule = e.captured
-    ? 'Pawn capture: pawns move one square diagonally forward to capture an opposing piece.'
+  if (e.castle) {
+    rule = e.castle === 'K'
+      ? 'Kingside castling: the king moves two squares toward the h-file rook, and that rook moves to the square immediately beside the king. The king cannot castle out of, through, or into check.'
+      : 'Queenside castling: the king moves two squares toward the a-file rook, and that rook moves to the square immediately beside the king. The king cannot castle out of, through, or into check.';
+  } else if (e.ep) {
+    rule = 'En passant: this pawn captures the adjacent opposing pawn as though it had moved only one square. The captured pawn is removed from the square it passed over; this reply must be made immediately on the next move.';
+  } else if (e.promo) {
+    rule = `Pawn promotion: reaching the last rank promotes the pawn to a queen, rook, bishop, or knight. This pawn promoted to a ${pieceNames[e.promo] || 'new piece'}.`;
+  } else if (piece === 'p') rule = e.captured
+    ? 'Pawn capture: a pawn moves one square diagonally forward to capture an opposing piece.'
     : Math.abs(e.to - e.from) === 16
-      ? 'Pawn opening move: from its starting rank, a pawn may advance two squares if both squares are clear.'
+      ? 'Pawn opening move: from its starting rank, a pawn may advance two squares when both squares are empty.'
       : 'Pawn move: a pawn advances one square forward into an empty square.';
-  else if (piece === 'n') rule = 'Knight move: a knight moves in an L-shape—two squares in one direction and one square sideways. It can jump over pieces.';
-  else if (piece === 'b') rule = 'Bishop move: a bishop slides any number of clear squares diagonally.';
-  else if (piece === 'r') rule = 'Rook move: a rook slides any number of clear squares horizontally or vertically.';
-  else if (piece === 'q') rule = 'Queen move: a queen slides any number of clear squares horizontally, vertically, or diagonally.';
+  else if (piece === 'n') rule = 'Knight move: a knight moves in an L-shape—two squares in one direction and one square sideways. It can jump over intervening pieces.';
+  else if (piece === 'b') rule = 'Bishop move: a bishop slides any number of unobstructed squares diagonally.';
+  else if (piece === 'r') rule = 'Rook move: a rook slides any number of unobstructed squares horizontally or vertically.';
+  else if (piece === 'q') rule = 'Queen move: a queen slides any number of unobstructed squares horizontally, vertically, or diagonally.';
   else if (piece === 'k') rule = 'King move: the king moves one square in any direction and may never move into check.';
-  if (e.captured && !e.ep) rule += ' Capture: the opposing piece on the destination square is removed.';
+  if (e.captured) rule += ` Capture: the ${capturedColor} ${capturedName} was captured${e.ep ? ' on the square it passed over' : ' on the destination square'}.`;
   if (e.check) rule += e.mate
-    ? ' Checkmate: the king is in check and has no legal escape. The game is over.'
-    : ' Check: the opposing king is attacked and must be protected by moving, blocking, or capturing the attacker.';
+    ? ' Checkmate: the opposing king is under attack and has no legal move to escape. The game is over.'
+    : ' Check: the opposing king is under attack and must respond by moving, blocking the attack, or capturing the attacker.';
   return `${e.san} · ${names[piece] || 'Piece'}: ${rule}`;
 }
 
