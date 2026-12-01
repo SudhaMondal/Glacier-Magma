@@ -378,3 +378,8 @@ body.ingame .hud>.watchers{grid-area:watch}
 body.ingame .hud{grid-template-areas:"bar" "top" "status" "moves" "bot" "notice" "ctrl" "links" "watch"}
 body.ingame .hud>.bar,body.ingame .hud>.pcard:nth-child(2),body.ingame .hud>.pcard:nth-child(5),body.ingame .hud>.status,body.ingame .hud>.moves,body.ingame .hud>.notice,body.ingame .hud>.ctrl,body.ingame .hud>.links,body.ingame .hud>.watchers{grid-column:1;grid-area:auto}
 }
+
+/* The app overlay ignores pointer events during gameplay; restore them on floating controls. */
+body.ingame .hud-toggle,
+body.ingame .rule-panel,
+body.ingame .board-zoom-controls { pointer-events: auto; }
