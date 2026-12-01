@@ -41,7 +41,7 @@ export class World {
     this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
     this.camera.position.set(0, 9.5, 10.5);
     const c = (this.controls = new OrbitControls(this.camera, r.domElement));
-    Object.assign(c, { enablePan: false, enableDamping: true, dampingFactor: 0.08, minDistance: 7, maxDistance: 60, minPolarAngle: 0.25, maxPolarAngle: 1.42, rotateSpeed: 0.6 });
+    Object.assign(c, { enablePan: false, enableZoom: true, zoomSpeed: 1.15, enableDamping: true, dampingFactor: 0.08, minDistance: 6, maxDistance: 60, minPolarAngle: 0.25, maxPolarAngle: 1.42, rotateSpeed: 0.6 });
 
     // lights: ice on the white side (+z), magma on the black side (-z)
     s.add(new THREE.HemisphereLight(0x9fc8ff, 0x301008, 0.35));
