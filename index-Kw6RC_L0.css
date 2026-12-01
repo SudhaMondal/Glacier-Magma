@@ -216,3 +216,35 @@ body:not(.ingame) .panel { box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px rg
   body.ingame .hud { width: 104px; padding: 4px; gap: 3px; }
   body.ingame .hud .bar button { font-size: 8px; }
 }
+
+
+/* Persistent game HUD visibility control: the panel can be hidden without losing its toggle. */
+body.ingame.hud-collapsed .hud { display: none !important; }
+body.ingame .hud-toggle {
+  position: fixed;
+  z-index: 13;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid rgba(160, 200, 230, .28);
+  border-radius: 999px;
+  color: var(--text);
+  background: rgba(5, 10, 17, .88);
+  box-shadow: 0 4px 18px rgba(0,0,0,.32);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 650;
+}
+body.ingame .hud-toggle:hover { border-color: var(--ice); background: rgba(17, 35, 49, .96); }
+body.ingame .hud-toggle:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+@media (max-width: 860px) {
+  body.ingame .hud-toggle {
+    left: max(8px, env(safe-area-inset-left));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
