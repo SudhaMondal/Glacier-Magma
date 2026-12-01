@@ -248,3 +248,36 @@ body.ingame .hud-toggle:focus-visible { outline: 2px solid var(--ice); outline-o
     font-size: 11px;
   }
 }
+
+
+/* Live explanation of the chess rule used by the latest move. */
+body.ingame .rule-panel {
+  position: fixed;
+  z-index: 11;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(62px, calc(env(safe-area-inset-bottom) + 62px));
+  width: min(340px, calc(100vw - 28px));
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid rgba(127, 227, 255, .24);
+  border-radius: 11px;
+  color: var(--text);
+  background: rgba(5, 12, 21, .88);
+  box-shadow: 0 8px 26px rgba(0,0,0,.3);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  pointer-events: none;
+}
+.rule-kicker { display:block; margin-bottom:4px; color:var(--ice); font-size:10px; font-weight:800; letter-spacing:.16em; }
+.rule-copy { margin:0; color:#e3edf5; font-size:12px; line-height:1.45; }
+@media (max-width: 860px) {
+  body.ingame .rule-panel {
+    left: max(8px, env(safe-area-inset-left));
+    bottom: max(52px, calc(env(safe-area-inset-bottom) + 52px));
+    width: min(250px, calc(100vw - 124px));
+    padding: 7px 9px;
+    border-radius: 8px;
+  }
+  .rule-kicker { font-size:8px; margin-bottom:3px; }
+  .rule-copy { font-size:10px; line-height:1.3; }
+}
