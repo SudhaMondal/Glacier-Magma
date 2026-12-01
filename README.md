@@ -5,6 +5,13 @@ Theatrical 3D chess in the browser. **White = Glacial Frost** (faceted refractiv
 shockwave, pawns shatter into ice or crumble into embers, rooks slam into place, kings erupt or blizzard on checkmate.
 Play worldwide against other people, watch live games, or play the computer.
 
+
+## ▶ Play now
+
+**[Launch Glacier & Magma — Play in your browser](https://sudhamondal.github.io/Glacier-Magma/)**
+
+No installation is needed. Choose **Play the computer** for an AI match or **Pass & play** to play on one device. Online rooms and the leaderboard require the separately deployed game server.
+
 **Written in TypeScript** (strict mode for the rules engine and server; gradual typing in the 3D client). CI type-checks, tests and builds every push.
 
 ## Features
